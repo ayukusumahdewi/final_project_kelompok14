@@ -8,7 +8,7 @@ if (!isset($_SESSION['id_user'])) {
 }
 
 // 2. KONEKSI DATABASE & HITUNG STATISTIK REAL-TIME
-require_once 'config/Database.php';
+require_once '../config/Database.php';
 try {
     $database = new Database();
     $db = $database->getConnection();
