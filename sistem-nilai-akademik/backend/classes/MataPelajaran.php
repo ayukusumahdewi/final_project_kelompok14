@@ -12,6 +12,10 @@ class MataPelajaran
         $this->conn = $database->getConnection();
     }
 
+auth
+
+    // Mengambil semua data mapel terurut berdasarkan tingkat dan nama
+main
     public function getAll()
     {
         $sql = "SELECT * FROM mata_pelajaran ORDER BY tingkat ASC, nama_mapel ASC";
@@ -21,6 +25,10 @@ class MataPelajaran
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+auth
+
+    // Mengambil mata pelajaran berdasarkan tingkat kelas tertentu (INI YANG DICARI)
+main
     public function getByTingkat($tingkat)
     {
         $sql = "SELECT * FROM mata_pelajaran WHERE tingkat = :tingkat ORDER BY nama_mapel ASC";
