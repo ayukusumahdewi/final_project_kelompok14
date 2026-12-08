@@ -11,7 +11,10 @@ class Auth
 
     public function login($username, $password, $jenisLogin)
     {
+auth
+  
         // Mencari akun berdasarkan username
+main
         $sql = "SELECT * FROM users
                 WHERE username = :username
                 AND status = 'aktif'
@@ -24,12 +27,18 @@ class Auth
 
         $user = $stmt->fetch();
 
+auth
+
         // Memeriksa akun dan password
+main
         if (!$user || !password_verify($password, $user['password'])) {
             return false;
         }
 
+auth
+
         // Mengambil seluruh peran pengguna
+main
         $sqlRole = "SELECT r.kode_role, r.nama_role
                     FROM user_roles ur
                     JOIN roles r ON ur.id_role = r.id_role
@@ -43,13 +52,18 @@ class Auth
         $roles = $stmtRole->fetchAll();
         $kodeRoles = array_column($roles, 'kode_role');
 
+auth
+
         // Memeriksa jenis login
+main
         if ($jenisLogin === 'admin') {
             if (!in_array('admin', $kodeRoles)) {
                 return false;
             }
             $peranAktif = 'admin';
+auth
 
+main
         } elseif ($jenisLogin === 'guru') {
             $peranGuru = [
                 'guru_mapel',
@@ -65,18 +79,25 @@ class Auth
                 return false;
             }
             $peranAktif = $peranTersedia[0];
+auth
 
+main
         } elseif ($jenisLogin === 'wali_murid') {
             if (!in_array('wali_murid', $kodeRoles)) {
                 return false;
             }
             $peranAktif = 'wali_murid';
+auth
 
+main
         } else {
             return false;
         }
 
+auth
+  
         // Membuat session
+main
         session_regenerate_id(true);
 
         $_SESSION['id_user'] = $user['id_user'];

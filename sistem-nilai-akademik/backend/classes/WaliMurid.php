@@ -12,7 +12,10 @@ class WaliMurid
         $this->conn = $database->getConnection();
     }
 
+auth
+
     // Mengambil semua data wali murid beserta nama anak (siswa) yang diasuh
+main
     public function getAll()
     {
         $sql = "SELECT wali_murid.*, GROUP_CONCAT(siswa.nama_siswa SEPARATOR ', ') AS daftar_anak 
