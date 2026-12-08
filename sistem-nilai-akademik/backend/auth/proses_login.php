@@ -1,5 +1,8 @@
 <?php
+HEAD
+
 fitur/wali_murid
+75f81c1375f8ee1a5776eace4d1fd11cfe4ce87c
 
 class Database
 {
@@ -32,6 +35,8 @@ class Database
 
         }
     }
+HEAD
+
 
 session_start();
 
@@ -83,4 +88,5 @@ try {
     header("Location: ../login.php");
     exit;
 main
+75f81c1375f8ee1a5776eace4d1fd11cfe4ce87c
 }
