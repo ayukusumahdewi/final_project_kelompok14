@@ -1,42 +1,4 @@
 <?php
-HEAD
-
-fitur/wali_murid
-75f81c1375f8ee1a5776eace4d1fd11cfe4ce87c
-
-class Database
-{
-    private $host = "127.0.0.1";
-    private $port = "3306";
-    private $db_name = "db_sistem_nilai";
-    private $username = "root";
-    private $password = "Aku00";
-
-    public function getConnection()
-    {
-        try {
-
-            $conn = new PDO(
-                "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4",
-                $this->username,
-                $this->password
-            );
-
-            $conn->setAttribute(
-                PDO::ATTR_ERRMODE,
-                PDO::ERRMODE_EXCEPTION
-            );
-
-            return $conn;
-
-        } catch (PDOException $e) {
-
-            die("Koneksi database gagal: " . $e->getMessage());
-
-        }
-    }
-HEAD
-
 
 session_start();
 
@@ -44,7 +6,7 @@ require_once "../config/Database.php";
 require_once "../classes/Auth.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -53,7 +15,7 @@ if (
     !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
 ) {
     $_SESSION['pesan_error'] = "Permintaan tidak valid. Silakan coba lagi.";
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -63,7 +25,7 @@ $jenisLogin = $_POST['jenis_login'] ?? '';
 
 if ($username === '' || $password === '') {
     $_SESSION['pesan_error'] = "Username dan password wajib diisi.";
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -75,18 +37,16 @@ try {
 
     if ($auth->login($username, $password, $jenisLogin)) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        header("Location: ../dashboard.php");
+        header("Location: ../../dashboard.php");
         exit;
     } else {
         $_SESSION['pesan_error'] = "Login gagal! Periksa username dan password anda.";
-        header("Location: ../login.php");
+        header("Location: ../../login.php");
         exit;
     }
 
 } catch (PDOException $e) {
     $_SESSION['pesan_error'] = "DEBUG ERROR: " . $e->getMessage();
-    header("Location: ../login.php");
+    header("Location: ../../login.php");
     exit;
-main
-75f81c1375f8ee1a5776eace4d1fd11cfe4ce87c
 }
