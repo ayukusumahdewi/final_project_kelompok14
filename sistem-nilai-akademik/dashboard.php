@@ -8,7 +8,8 @@ if (!isset($_SESSION['id_user'])) {
 }
 
 // 2. KONEKSI DATABASE & HITUNG STATISTIK REAL-TIME
-require_once '../config/Database.php';
+require_once __DIR__ . '/backend/config/Database.php';
+
 try {
     $database = new Database();
     $db = $database->getConnection();
@@ -21,7 +22,7 @@ try {
     $stmtKelas = $db->query("SELECT COUNT(*) FROM kelas");
     $totalKelas = $stmtKelas->fetchColumn();
 
-    // Hitung Total Guru (jika tabel ada)
+    // Hitung Total Guru
     $totalGuru = 0;
     try {
         $stmtGuru = $db->query("SELECT COUNT(*) FROM guru");
@@ -30,7 +31,7 @@ try {
         $totalGuru = 0;
     }
 
-    // Hitung Total Mata Pelajaran (jika tabel ada)
+    // Hitung Total Mata Pelajaran
     $totalMapel = 0;
     try {
         $stmtMapel = $db->query("SELECT COUNT(*) FROM mata_pelajaran");
@@ -48,11 +49,11 @@ try {
 
 // 3. DAFTAR PERAN
 $daftarPeran = [
-    'admin' => 'Administrator',
-    'guru_mapel' => 'Guru Mata Pelajaran',
-    'wali_kelas' => 'Wali Kelas',
+    'admin'          => 'Administrator',
+    'guru_mapel'     => 'Guru Mata Pelajaran',
+    'wali_kelas'     => 'Wali Kelas',
     'kepala_sekolah' => 'Kepala Sekolah',
-    'wali_murid' => 'Wali Murid'
+    'wali_murid'     => 'Wali Murid'
 ];
 
 $peranAktif = $_SESSION['peran_aktif'] ?? '';
@@ -67,28 +68,28 @@ $nama = $_SESSION['nama'] ?? 'Pengguna';
 $username = $_SESSION['username'] ?? '-';
 $namaPeran = $daftarPeran[$peranAktif];
 
-// 4. MENU BERDASARKAN PERAN (Path menu admin diperbaiki)
+// 4. MENU BERDASARKAN PERAN (Sudah diarahkan ke folder frontend/)
 $daftarMenu = [
 
     'admin' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
-        ['Data Siswa', 'bi-people', 'admin/siswa/index.php'],
-        ['Data Guru', 'bi-person-workspace', 'admin/guru/index.php'],
-        ['Data Wali Murid', 'bi-person-hearts', 'admin/wali_murid/index.php'],
-        ['Data Kelas', 'bi-building', 'admin/kelas/index.php'],
-        ['Mata Pelajaran', 'bi-book', 'admin/mata_pelajaran/index.php'],
-        ['Akun Pengguna', 'bi-person-lock', 'admin/user/index.php'],
-        ['Pengaturan Nilai', 'bi-gear', 'admin/pengaturan_nilai/index.php'],
-        ['Laporan', 'bi-file-earmark-text', 'admin/laporan/index.php']
+        ['Data Siswa', 'bi-people', 'frontend/admin/siswa/index.php'],
+        ['Data Guru', 'bi-person-workspace', 'frontend/admin/guru/index.php'],
+        ['Data Wali Murid', 'bi-person-hearts', 'frontend/admin/wali_murid/index.php'],
+        ['Data Kelas', 'bi-building', 'frontend/admin/kelas/index.php'],
+        ['Mata Pelajaran', 'bi-book', 'frontend/admin/mata_pelajaran/index.php'],
+        ['Akun Pengguna', 'bi-person-lock', 'frontend/admin/user/index.php'],
+        ['Pengaturan Nilai', 'bi-gear', 'frontend/admin/pengaturan_nilai/index.php'],
+        ['Laporan', 'bi-file-earmark-text', 'frontend/admin/laporan/index.php']
     ],
 
     'guru_mapel' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
-        ['Mata Pelajaran Saya', 'bi-book', 'guru/mata_pelajaran/index.php'],
-        ['Kelas yang Diajar', 'bi-building', 'guru/kelas_ajar/index.php'],
-        ['Data Siswa', 'bi-people', 'guru/siswa/index.php'],
-        ['Input Nilai', 'bi-pencil-square', 'guru/input_nilai/index.php'],
-        ['Rekap Nilai', 'bi-file-earmark-bar-graph', 'guru/rekap_nilai/index.php']
+        ['Mata Pelajaran Saya', 'bi-book', 'frontend/guru/mata_pelajaran/index.php'],
+        ['Kelas yang Diajar', 'bi-building', 'frontend/guru/kelas_ajar/index.php'],
+        ['Data Siswa', 'bi-people', 'frontend/guru/siswa/index.php'],
+        ['Input Nilai', 'bi-pencil-square', 'frontend/guru/input_nilai/index.php'],
+        ['Rekap Nilai', 'bi-file-earmark-bar-graph', 'frontend/guru/rekap_nilai/index.php']
     ],
 
     'wali_kelas' => [
@@ -109,10 +110,10 @@ $daftarMenu = [
 
     'wali_murid' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
-        ['Profil Anak', 'bi-person', 'wali_murid/profil_anak/index.php'],
-        ['Nilai Akademik', 'bi-journal-check', 'wali_murid/nilai_akademik/index.php'],
-        ['Hasil Belajar', 'bi-graph-up', 'wali_murid/hasil_belajar/index.php'],
-        ['Cetak Laporan', 'bi-printer', 'wali_murid/cetak_laporan/index.php']
+        ['Profil Anak', 'bi-person', 'frontend/wali_murid/profil_anak/index.php'],
+        ['Nilai Akademik', 'bi-journal-check', 'frontend/wali_murid/nilai_akademik/index.php'],
+        ['Hasil Belajar', 'bi-graph-up', 'frontend/wali_murid/hasil_belajar/index.php'],
+        ['Cetak Laporan', 'bi-printer', 'frontend/wali_murid/cetak_laporan/index.php']
     ]
 
 ];
@@ -146,7 +147,6 @@ function tampilSidebar($menu, $peranAktif)
                 $ikonMenu = $item[1];
                 $linkMenu = $item[2] ?? '#';
 
-                // Cek apakah halaman yang sedang dibuka sesuai dengan menu
                 $currentFile = basename($_SERVER['PHP_SELF']);
                 $aktif = false;
                 
@@ -185,7 +185,6 @@ function tampilSidebar($menu, $peranAktif)
     </div>
     <?php
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -268,8 +267,8 @@ function tampilSidebar($menu, $peranAktif)
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand navbar-custom sticky-top px-3 py-2">
     <div class="container-fluid">
-        <button class="btn btn-outline-teal d-lg-none me-2 border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
-            <i class="bi bi-list fs-4 text-teal"></i>
+        <button class="btn d-lg-none me-2 border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
+            <i class="bi bi-list fs-4" style="color: #0F766E;"></i>
         </button>
 
         <span class="navbar-brand fw-bold" style="color: #0F766E;">Dashboard Utama</span>
@@ -354,7 +353,7 @@ function tampilSidebar($menu, $peranAktif)
                     <div class="card h-100 p-3">
                         <div class="card-body p-3">
                             <h5 class="fw-bold mb-3 text-dark">
-                                <i class="bi bi-info-circle text-teal me-2" style="color: #0F766E;"></i> Informasi Akademik
+                                <i class="bi bi-info-circle me-2" style="color: #0F766E;"></i> Informasi Akademik
                             </h5>
                             <p class="text-muted">Panel informasi akademik ini menampilkan rekapitulasi data siswa dan kelas secara langsung dari database.</p>
                         </div>
@@ -364,7 +363,7 @@ function tampilSidebar($menu, $peranAktif)
                 <div class="col-12 col-xl-4">
                     <div class="card h-100 p-3 text-center">
                         <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center">
-                            <div class="mb-3 text-teal" style="color: #0F766E;">
+                            <div class="mb-3" style="color: #0F766E;">
                                 <i class="bi bi-person-circle" style="font-size: 60px;"></i>
                             </div>
                             <h6 class="fw-bold mb-1 text-dark"><?= htmlspecialchars($nama) ?></h6>
