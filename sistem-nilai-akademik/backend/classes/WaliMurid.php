@@ -12,9 +12,13 @@ class WaliMurid
         $this->conn = $database->getConnection();
     }
 
+backend
+    // Mengambil semua data wali murid beserta nama anak (siswa) yang diasuh
+
 auth
 
     // Mengambil semua data wali murid beserta nama anak (siswa) yang diasuh
+main
 main
     public function getAll()
     {

@@ -12,9 +12,13 @@ class Guru
         $this->conn = $database->getConnection();
     }
 
+backend
+    // Mengambil semua data guru
+
 auth
 
     // Mengambil semua data guru
+main
 main
     public function getAll()
     {
@@ -25,9 +29,13 @@ main
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
+    // Mengambil satu data guru berdasarkan ID
+
 auth
 
     // Mengambil satu data guru berdasarkan ID
+main
 main
     public function getById($id)
     {
@@ -38,9 +46,13 @@ main
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+backend
+    // Menambahkan data guru baru
+
 auth
 
     // Menambahkan data guru baru
+main
 main
     public function tambah($data)
     {
@@ -58,9 +70,13 @@ main
         ]);
     }
 
+backend
+    // Mengubah data guru
+
 auth
 
     // Mengubah data guru
+main
 main
     public function update($id, $data)
     {
@@ -84,9 +100,13 @@ main
         ]);
     }
 
+backend
+    // Menghapus data guru
+
 auth
 
     // Menghapus data guru
+main
 main
     public function hapus($id)
     {

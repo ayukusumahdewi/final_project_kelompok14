@@ -12,9 +12,13 @@ class Kelas
         $this->conn = $database->getConnection();
     }
 
+backend
+    // Mengambil semua data kelas beserta nama wali kelasnya
+
 auth
 
     // Mengambil semua data kelas beserta nama wali kelasnya
+main
 main
     public function getAll()
     {
@@ -28,9 +32,13 @@ main
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
+    // Mengambil data kelas berdasarkan ID
+
 auth
 
     // Mengambil data kelas berdasarkan ID
+main
 main
     public function getById($id)
     {
@@ -41,9 +49,13 @@ main
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+backend
+    // Mengambil daftar guru untuk pilihan wali kelas di form
+
 auth
 
     // Mengambil daftar guru untuk pilihan wali kelas di form
+main
 main
     public function getGuru()
     {
@@ -54,9 +66,13 @@ main
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
+    // Menambahkan kelas baru
+
 auth
   
     // Menambahkan kelas baru
+main
 main
     public function tambah($data)
     {
@@ -69,9 +85,13 @@ main
         ]);
     }
 
+backend
+    // Mengubah data kelas
+
 auth
 
     // Mengubah data kelas
+main
 main
     public function update($id, $data)
     {
@@ -85,9 +105,13 @@ main
         ]);
     }
 
+backend
+    // Menghapus data kelas
+
 auth
 
     // Menghapus data kelas
+main
 main
     public function hapus($id)
     {
