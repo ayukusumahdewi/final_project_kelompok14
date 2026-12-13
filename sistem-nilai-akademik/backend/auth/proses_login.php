@@ -1,34 +1,52 @@
 <?php
 
-class Database
-{
-    private $host = "127.0.0.1";
-    private $port = "3306";
-    private $db_name = "db_sistem_nilai";
-    private $username = "root";
-    private $password = "Aku00";
+session_start();
 
-    public function getConnection()
-    {
-        try {
+require_once "../config/Database.php";
+require_once "../classes/Auth.php";
 
-            $conn = new PDO(
-                "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4",
-                $this->username,
-                $this->password
-            );
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header("Location: ../../login.php");
+    exit;
+}
 
-            $conn->setAttribute(
-                PDO::ATTR_ERRMODE,
-                PDO::ERRMODE_EXCEPTION
-            );
+if (
+    !isset($_POST['csrf_token']) ||
+    !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
+) {
+    $_SESSION['pesan_error'] = "Permintaan tidak valid. Silakan coba lagi.";
+    header("Location: ../../login.php");
+    exit;
+}
 
-            return $conn;
+$username = trim($_POST['username'] ?? '');
+$password = $_POST['password'] ?? '';
+$jenisLogin = $_POST['jenis_login'] ?? '';
 
-        } catch (PDOException $e) {
+if ($username === '' || $password === '') {
+    $_SESSION['pesan_error'] = "Username dan password wajib diisi.";
+    header("Location: ../../login.php");
+    exit;
+}
 
-            die("Koneksi database gagal: " . $e->getMessage());
+try {
+    $database = new Database();
+    $db = $database->getConnection();
 
-        }
+    $auth = new Auth($db);
+
+    if ($auth->login($username, $password, $jenisLogin)) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        header("Location: ../../dashboard.php");
+        exit;
+    } else {
+        $_SESSION['pesan_error'] = "Login gagal! Periksa username dan password anda.";
+        header("Location: ../../login.php");
+        exit;
     }
+
+} catch (PDOException $e) {
+    $_SESSION['pesan_error'] = "DEBUG ERROR: " . $e->getMessage();
+    header("Location: ../../login.php");
+    exit;
 }
