@@ -43,11 +43,23 @@ class PeriodeAkademik
 
     public function setAktif($id)
     {
+backend
+
+auth
+        $sqlReset = "UPDATE periode_akademik SET status = 'Tidak Aktif'";
+        $this->conn->prepare($sqlReset)->execute();
+
+
+main
         // 1. Nonaktifkan semua periode
         $sqlReset = "UPDATE periode_akademik SET status = 'Tidak Aktif'";
         $this->conn->prepare($sqlReset)->execute();
 
         // 2. Aktifkan periode pilihan
+backend
+
+main
+main
         $sqlAktif = "UPDATE periode_akademik SET status = 'Aktif' WHERE id_periode = :id";
         $stmt = $this->conn->prepare($sqlAktif);
 
