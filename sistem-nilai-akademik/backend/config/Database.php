@@ -7,26 +7,21 @@ class Database
     private $db_name = "db_sistem_nilai";
     private $username = "root";
     private $password = "Aku00";
-    private $conn = null;
 
     public function getConnection()
     {
-        if ($this->conn !== null) {
-            return $this->conn;
-        }
-
-        $dsn = "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4";
-        $options = [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES   => false,
-        ];
-
         try {
-            $this->conn = new PDO($dsn, $this->username, $this->password, $options);
-            return $this->conn;
+            $conn = new PDO(
+                "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4",
+                $this->username,
+                $this->password
+            );
+
+            $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+            return $conn;
         } catch (PDOException $e) {
-            error_log("Database connection failed: " . $e->getMessage());
             die("Koneksi database gagal: " . $e->getMessage());
         }
     }
