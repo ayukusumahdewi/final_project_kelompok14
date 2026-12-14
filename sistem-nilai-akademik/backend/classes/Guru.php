@@ -12,25 +12,34 @@ class Guru
         $this->conn = $database->getConnection();
     }
 
+    // Mengambil semua data guru
     public function getAll()
     {
-        $stmt = $this->conn->prepare("SELECT * FROM guru ORDER BY id_guru DESC");
+        $sql = "SELECT * FROM guru ORDER BY id_guru DESC";
+        $stmt = $this->conn->prepare($sql);
         $stmt->execute();
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Mengambil satu data guru berdasarkan ID
     public function getById($id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM guru WHERE id_guru = :id");
+        $sql = "SELECT * FROM guru WHERE id_guru = :id";
+        $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $id]);
+
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Menambahkan data guru baru
     public function tambah($data)
     {
         $sql = "INSERT INTO guru (nip, nama_guru, jenis_kelamin, no_telepon, alamat)
                 VALUES (:nip, :nama, :jk, :telepon, :alamat)";
+        
         $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([
             ':nip'     => $data['nip'],
             ':nama'    => $data['nama_guru'],
@@ -40,6 +49,7 @@ class Guru
         ]);
     }
 
+    // Mengubah data guru
     public function update($id, $data)
     {
         $sql = "UPDATE guru SET
@@ -49,7 +59,9 @@ class Guru
                     no_telepon = :telepon,
                     alamat = :alamat
                 WHERE id_guru = :id";
+
         $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([
             ':nip'     => $data['nip'],
             ':nama'    => $data['nama_guru'],
@@ -60,9 +72,12 @@ class Guru
         ]);
     }
 
+    // Menghapus data guru
     public function hapus($id)
     {
-        $stmt = $this->conn->prepare("DELETE FROM guru WHERE id_guru = :id");
+        $sql = "DELETE FROM guru WHERE id_guru = :id";
+        $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([':id' => $id]);
     }
 }
