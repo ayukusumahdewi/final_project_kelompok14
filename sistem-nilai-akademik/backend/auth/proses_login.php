@@ -1,19 +1,14 @@
 <?php
-<<<<<<< HEAD
-
-=======
->>>>>>> fitur_admin_mata_pelajaran
 session_start();
 
-require_once "../config/Database.php";
-require_once "../classes/Auth.php";
+require_once __DIR__ . "/../config/Database.php";
+require_once __DIR__ . "/../classes/Auth.php";
+
+$loginUrl = "../../frontend/login.php";
+$dashboardUrl = "../../frontend/dashboard.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-<<<<<<< HEAD
-    header("Location: ../../login.php");
-=======
-    header("Location: ../login.php");
->>>>>>> fitur_admin_mata_pelajaran
+    header("Location: " . $loginUrl);
     exit;
 }
 
@@ -22,11 +17,7 @@ if (
     !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
 ) {
     $_SESSION['pesan_error'] = "Permintaan tidak valid. Silakan coba lagi.";
-<<<<<<< HEAD
-    header("Location: ../../login.php");
-=======
-    header("Location: ../login.php");
->>>>>>> fitur_admin_mata_pelajaran
+    header("Location: " . $loginUrl);
     exit;
 }
 
@@ -36,11 +27,7 @@ $jenisLogin = $_POST['jenis_login'] ?? '';
 
 if ($username === '' || $password === '') {
     $_SESSION['pesan_error'] = "Username dan password wajib diisi.";
-<<<<<<< HEAD
-    header("Location: ../../login.php");
-=======
-    header("Location: ../login.php");
->>>>>>> fitur_admin_mata_pelajaran
+    header("Location: " . $loginUrl);
     exit;
 }
 
@@ -52,28 +39,15 @@ try {
 
     if ($auth->login($username, $password, $jenisLogin)) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-<<<<<<< HEAD
-        header("Location: ../../dashboard.php");
+        header("Location: " . $dashboardUrl);
         exit;
     } else {
-        $_SESSION['pesan_error'] = "Login gagal! Periksa username dan password anda.";
-        header("Location: ../../login.php");
-=======
-        header("Location: ../dashboard.php");
-        exit;
-    } else {
-        $_SESSION['pesan_error'] = "Login gagal! Periksa username dan password anda.";
-        header("Location: ../login.php");
->>>>>>> fitur_admin_mata_pelajaran
+        $_SESSION['pesan_error'] = "Login gagal! Periksa username, password, dan peran anda.";
+        header("Location: " . $loginUrl);
         exit;
     }
-
 } catch (PDOException $e) {
-    $_SESSION['pesan_error'] = "DEBUG ERROR: " . $e->getMessage();
-<<<<<<< HEAD
-    header("Location: ../../login.php");
-=======
-    header("Location: ../login.php");
->>>>>>> fitur_admin_mata_pelajaran
+    $_SESSION['pesan_error'] = "Terjadi kesalahan sistem: " . $e->getMessage();
+    header("Location: " . $loginUrl);
     exit;
 }
