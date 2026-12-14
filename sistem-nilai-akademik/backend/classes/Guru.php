@@ -12,7 +12,14 @@ class Guru
         $this->conn = $database->getConnection();
     }
 
+backend
     // Mengambil semua data guru
+
+auth
+
+    // Mengambil semua data guru
+main
+main
     public function getAll()
     {
         $sql = "SELECT * FROM guru ORDER BY id_guru DESC";
@@ -22,7 +29,14 @@ class Guru
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
     // Mengambil satu data guru berdasarkan ID
+
+auth
+
+    // Mengambil satu data guru berdasarkan ID
+main
+main
     public function getById($id)
     {
         $sql = "SELECT * FROM guru WHERE id_guru = :id";
@@ -32,7 +46,14 @@ class Guru
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+backend
     // Menambahkan data guru baru
+
+auth
+
+    // Menambahkan data guru baru
+main
+main
     public function tambah($data)
     {
         $sql = "INSERT INTO guru (nip, nama_guru, jenis_kelamin, no_telepon, alamat)
@@ -49,7 +70,14 @@ class Guru
         ]);
     }
 
+backend
     // Mengubah data guru
+
+auth
+
+    // Mengubah data guru
+main
+main
     public function update($id, $data)
     {
         $sql = "UPDATE guru SET
@@ -72,7 +100,14 @@ class Guru
         ]);
     }
 
+backend
     // Menghapus data guru
+
+auth
+
+    // Menghapus data guru
+main
+main
     public function hapus($id)
     {
         $sql = "DELETE FROM guru WHERE id_guru = :id";

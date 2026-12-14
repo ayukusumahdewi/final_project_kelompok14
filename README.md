@@ -1,4 +1,4 @@
-# SchoolCare - Sistem Informasi Nilai Akademik
+# Akademika - Sistem Informasi Nilai Akademik
 
 Aplikasi web berbasis Pemrograman Berorientasi Objek (PBO) menggunakan PHP dan MySQL untuk mengelola data akademik sekolah dasar, mulai dari manajemen data siswa, guru, kelas, hingga penginputan dan rekapitulasi nilai rapor.
 

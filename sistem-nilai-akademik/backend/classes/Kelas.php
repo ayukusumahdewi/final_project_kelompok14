@@ -12,7 +12,14 @@ class Kelas
         $this->conn = $database->getConnection();
     }
 
+backend
     // Mengambil semua data kelas beserta nama wali kelasnya
+
+auth
+
+    // Mengambil semua data kelas beserta nama wali kelasnya
+main
+main
     public function getAll()
     {
         $sql = "SELECT kelas.*, guru.nama_guru 
@@ -25,7 +32,14 @@ class Kelas
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
     // Mengambil data kelas berdasarkan ID
+
+auth
+
+    // Mengambil data kelas berdasarkan ID
+main
+main
     public function getById($id)
     {
         $sql = "SELECT * FROM kelas WHERE id_kelas = :id";
@@ -35,7 +49,14 @@ class Kelas
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+backend
     // Mengambil daftar guru untuk pilihan wali kelas di form
+
+auth
+
+    // Mengambil daftar guru untuk pilihan wali kelas di form
+main
+main
     public function getGuru()
     {
         $sql = "SELECT * FROM guru ORDER BY nama_guru ASC";
@@ -45,7 +66,14 @@ class Kelas
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+backend
     // Menambahkan kelas baru
+
+auth
+  
+    // Menambahkan kelas baru
+main
+main
     public function tambah($data)
     {
         $sql = "INSERT INTO kelas (nama_kelas, id_guru) VALUES (:nama_kelas, :id_guru)";
@@ -57,7 +85,14 @@ class Kelas
         ]);
     }
 
+backend
     // Mengubah data kelas
+
+auth
+
+    // Mengubah data kelas
+main
+main
     public function update($id, $data)
     {
         $sql = "UPDATE kelas SET nama_kelas = :nama_kelas, id_guru = :id_guru WHERE id_kelas = :id";
@@ -70,7 +105,14 @@ class Kelas
         ]);
     }
 
+backend
     // Menghapus data kelas
+
+auth
+
+    // Menghapus data kelas
+main
+main
     public function hapus($id)
     {
         $sql = "DELETE FROM kelas WHERE id_kelas = :id";

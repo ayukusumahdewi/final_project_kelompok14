@@ -1,6 +1,10 @@
 <?php
 session_start();
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+fitur_admin_guru
+ main
 
 require_once __DIR__ . '/../../../backend/config/Database.php';
 require_once __DIR__ . '/../../../backend/classes/Guru.php';
@@ -19,7 +23,7 @@ $daftarGuru = $guru->getAll();
 
 $nama = $_SESSION['nama'] ?? 'Administrator';
 $pesan = $_GET['pesan'] ?? '';
-=======
+
 require_once '../../config/Database.php';
 require_once '../../classes/Guru.php';
 
@@ -47,7 +51,36 @@ $menuAktif = [
     ['Pengaturan Nilai', 'bi-gear', '../pengaturan_nilai/index.php'],
     ['Laporan', 'bi-file-earmark-text', '../laporan/index.php']
 ];
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin_mata_pelajaran
+
+require_once '../../config/Database.php';
+require_once '../../classes/Guru.php';
+
+// Pastikan hanya admin yang dapat mengakses
+if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
+    header("Location: ../../login.php");
+    exit;
+}
+
+$guru = new Guru();
+$dataGuru = $guru->getAll();
+
+$nama = $_SESSION['nama'] ?? 'Admin';
+$namaPeran = 'Administrator';
+
+// Menu sidebar khusus admin
+$menuAktif = [
+    ['Dashboard', 'bi-speedometer2', '../../dashboard.php'],
+    ['Data Siswa', 'bi-people', '../siswa/index.php'],
+    ['Data Guru', 'bi-person-workspace', 'index.php'],
+    ['Data Wali Murid', 'bi-person-hearts', '../wali_murid/index.php'],
+    ['Data Kelas', 'bi-building', '../kelas/index.php'],
+    ['Mata Pelajaran', 'bi-book', '../mata_pelajaran/index.php'],
+    ['Akun Pengguna', 'bi-person-lock', '../user/index.php'],
+    ['Pengaturan Nilai', 'bi-gear', '../pengaturan_nilai/index.php'],
+    ['Laporan', 'bi-file-earmark-text', '../laporan/index.php']
+];
+main
 
 function e($value)
 {
@@ -101,16 +134,28 @@ function e($value)
         }
 
         .card {
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
             border: none; border-radius: 18px;
-=======
+
             border: none; border-radius: 16px;
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin_mata_pelajaran
+
+fitur_admin_guru
+            border: none; border-radius: 18px;
+
+            border: none; border-radius: 16px;
+main
+ main
             background: #FFFFFF;
             box-shadow: 0 10px 30px rgba(15, 118, 110, 0.05);
         }
 
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+fitur_admin_guru
+ main
         .btn-teal {
             background-color: #0F766E;
             color: #FFFFFF;
@@ -131,15 +176,26 @@ function e($value)
             border-bottom: 2px solid #D1EBE5;
             white-space: nowrap;
         }
-=======
+ fitur_admin
+
         .btn-teal { background-color: #0F766E; color: #FFFFFF; }
         .btn-teal:hover { background-color: #115E59; color: #FFFFFF; }
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin_mata_pelajaran
+
+
+        .btn-teal { background-color: #0F766E; color: #FFFFFF; }
+        .btn-teal:hover { background-color: #115E59; color: #FFFFFF; }
+ main
+ main
     </style>
 </head>
 <body>
 
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+fitur_admin_guru
+ main
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand navbar-custom sticky-top px-3 py-2">
     <div class="container-fluid">
@@ -154,7 +210,10 @@ function e($value)
                 <li><span class="dropdown-item-text small text-muted">Peran: <strong>Administrator</strong></span></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger rounded-3 py-2" href="../../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
-=======
+ fitur_admin
+
+
+ main
 <!-- NAVBAR ATAS -->
 <nav class="navbar navbar-expand navbar-custom sticky-top px-3 py-2">
     <div class="container-fluid">
@@ -173,13 +232,21 @@ function e($value)
                 <li><span class="dropdown-item-text small text-muted">Peran: <strong><?= $namaPeran ?></strong></span></li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger rounded-3 py-2" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin
+ fitur_admin_mata_pelajaran
+
+main
+ main
             </ul>
         </div>
     </div>
 </nav>
 
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+fitur_admin_guru
+ main
 <div class="container-fluid">
     <div class="row">
 
@@ -259,7 +326,10 @@ function e($value)
 
                 <div class="mt-5 pt-4">
                     <a href="../../../logout.php" class="btn btn-outline-light w-100 rounded-3 py-2 d-flex align-items-center justify-content-center border-opacity-50">
-=======
+ fitur_admin
+
+
+ main
 <!-- SIDEBAR MOBILE -->
 <div class="offcanvas offcanvas-start sidebar-container d-lg-none border-0" tabindex="-1" id="sidebarMobile">
     <div class="offcanvas-header border-bottom border-secondary opacity-50">
@@ -318,7 +388,11 @@ function e($value)
 
                 <div class="mt-5 pt-4">
                     <a href="../../logout.php" class="btn btn-outline-light w-100 rounded-3 py-2 d-flex align-items-center justify-content-center border-opacity-50">
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin
+ fitur_admin_mata_pelajaran
+
+ main
+ main
                         <i class="bi bi-box-arrow-right me-2"></i> Logout
                     </a>
                 </div>
@@ -330,7 +404,11 @@ function e($value)
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+ fitur_admin_guru
+ main
                     <h3 class="fw-bold text-dark mb-1">Data Guru</h3>
                     <p class="text-muted mb-0">Kelola daftar guru dan wali kelas di sistem SchoolCare.</p>
                 </div>
@@ -344,7 +422,11 @@ function e($value)
                 <div class="alert <?= $isError ? 'alert-danger' : 'alert-success' ?> alert-dismissible fade show rounded-4 shadow-sm" role="alert">
                     <i class="bi <?= $isError ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill' ?> me-2"></i>
                     <?= e($pesan) ?>
-=======
+ fitur_admin
+
+
+
+ main
                     <h3 class="fw-bold mb-1 text-dark">Data Guru</h3>
                     <p class="text-muted mb-0">Kelola informasi tenaga pendidik dan guru di sekolah.</p>
                 </div>
@@ -358,12 +440,20 @@ function e($value)
             <?php if (isset($_GET['pesan'])): ?>
                 <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
                     <i class="bi bi-check-circle me-2"></i> <?= e($_GET['pesan']) ?>
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin
+ fitur_admin_mata_pelajaran
+
+ main
+ main
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
 
-<<<<<<< HEAD
+ fitur_admin
+ HEAD
+
+ fitur_admin_guru
+ main
             <div class="card p-3 p-md-4">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -414,7 +504,10 @@ function e($value)
                             <?php endif; ?>
                         </tbody>
                     </table>
-=======
+ fitur_admin
+
+
+ main
             <div class="card p-3">
                 <div class="card-body">
                     <div class="table-responsive">
@@ -462,15 +555,26 @@ function e($value)
                             </tbody>
                         </table>
                     </div>
->>>>>>> fitur_admin_mata_pelajaran
+ fitur_admin
+ fitur_admin_mata_pelajaran
+
+ main
+ main
                 </div>
             </div>
 
         </main>
-<<<<<<< HEAD
-=======
+ fitur_admin
+ HEAD
 
->>>>>>> fitur_admin_mata_pelajaran
+
+ fitur_admin_mata_pelajaran
+
+ fitur_admin_guru
+
+
+ main
+ main
     </div>
 </div>
 

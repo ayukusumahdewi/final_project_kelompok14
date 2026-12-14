@@ -11,7 +11,14 @@ class Auth
 
     public function login($username, $password, $jenisLogin)
     {
+ fitur_admin
         // Mencari akun berdasarkan username
+
+auth
+  
+        // Mencari akun berdasarkan username
+main
+ main
         $sql = "SELECT * FROM users
                 WHERE username = :username
                 AND status = 'aktif'
@@ -24,12 +31,26 @@ class Auth
 
         $user = $stmt->fetch();
 
+ fitur_admin
         // Memeriksa akun dan password
+
+auth
+
+        // Memeriksa akun dan password
+main
+ main
         if (!$user || !password_verify($password, $user['password'])) {
             return false;
         }
 
+ fitur_admin
         // Mengambil seluruh peran pengguna
+
+auth
+
+        // Mengambil seluruh peran pengguna
+main
+ main
         $sqlRole = "SELECT r.kode_role, r.nama_role
                     FROM user_roles ur
                     JOIN roles r ON ur.id_role = r.id_role
@@ -43,13 +64,26 @@ class Auth
         $roles = $stmtRole->fetchAll();
         $kodeRoles = array_column($roles, 'kode_role');
 
+ fitur_admin
         // Memeriksa jenis login
+
+auth
+
+        // Memeriksa jenis login
+main
+ main
         if ($jenisLogin === 'admin') {
             if (!in_array('admin', $kodeRoles)) {
                 return false;
             }
             $peranAktif = 'admin';
+ fitur_admin
 
+
+auth
+
+main
+ main
         } elseif ($jenisLogin === 'guru') {
             $peranGuru = [
                 'guru_mapel',
@@ -65,18 +99,37 @@ class Auth
                 return false;
             }
             $peranAktif = $peranTersedia[0];
+ fitur_admin
 
+
+auth
+
+main
+ main
         } elseif ($jenisLogin === 'wali_murid') {
             if (!in_array('wali_murid', $kodeRoles)) {
                 return false;
             }
             $peranAktif = 'wali_murid';
+ fitur_admin
 
+
+auth
+
+main
+ main
         } else {
             return false;
         }
 
+ fitur_admin
         // Membuat session
+
+auth
+  
+        // Membuat session
+main
+ main
         session_regenerate_id(true);
 
         $_SESSION['id_user'] = $user['id_user'];
