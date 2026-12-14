@@ -6,7 +6,11 @@ class Database
     private $port = "3306";
     private $db_name = "db_sistem_nilai";
     private $username = "root";
+ fitur_admin
+ HEAD
+
 backend
+ main
     private $password = "Aku00"; // Default Laragon kosong "". Kalau MySQL lu diset password, ganti jadi "Aku00"
     private $conn = null;
 
@@ -71,6 +75,31 @@ backend
 
         } catch (PDOException $e) {
             die("Koneksi database gagal: " . $e->getMessage());
+
+    private $password = "Aku00";
+
+    public function getConnection()
+    {
+        try {
+
+            $conn = new PDO(
+                "mysql:host={$this->host};port={$this->port};dbname={$this->db_name};charset=utf8mb4",
+                $this->username,
+                $this->password
+            );
+
+            $conn->setAttribute(
+                PDO::ATTR_ERRMODE,
+                PDO::ERRMODE_EXCEPTION
+            );
+
+            return $conn;
+
+        } catch (PDOException $e) {
+
+            die("Koneksi database gagal: " . $e->getMessage());
+
+ fitur_admin_mata_pelajaran
         }
 
         $dsn = "mysql:host={$this->host};dbname={$this->dbName};charset={$this->charset}";

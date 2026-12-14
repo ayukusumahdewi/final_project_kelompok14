@@ -45,11 +45,18 @@ main
     public function getKelas()
     {
         $sql = "SELECT * FROM kelas ORDER BY nama_kelas ASC";
+ fitur_admin
+ HEAD
+
+
+ fitur_admin_mata_pelajaran
+
 backend
 
 
 main
 main
+ main
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
 
@@ -68,11 +75,18 @@ main
     public function getById($id)
     {
         $sql = "SELECT * FROM siswa WHERE id_siswa = :id";
+ fitur_admin
+ HEAD
+
+
+ fitur_admin_mata_pelajaran
+
 backend
 
 
 main
 main
+ main
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $id]);
 
@@ -145,6 +159,12 @@ main
         ]);
     }
 
+ fitur_admin
+ HEAD
+
+
+ fitur_admin_mata_pelajaran
+
 backend
 
 auth
@@ -154,19 +174,34 @@ auth
 
 
 main
+ main
     // Menghapus data siswa
     public function hapus($id)
     {
         $sql = "DELETE FROM siswa WHERE id_siswa = :id";
+ fitur_admin
+ HEAD
+
+
+ fitur_admin_mata_pelajaran
+
 backend
 
 
 main
 main
+ main
         $stmt = $this->conn->prepare($sql);
 
         return $stmt->execute([':id' => $id]);
     }
+
+ fitur_admin
+ HEAD
+    // Mengambil daftar wali murid untuk pilihan di form
+
+    // Menambahkan method untuk mengambil daftar wali murid untuk pilihan di form
+ fitur_admin_mata_pelajaran
 
 backend
     // Mengambil daftar wali murid untuk pilihan di form
@@ -176,11 +211,18 @@ auth
     // Menambahkan method untuk mengambil daftar wali murid untuk pilihan di form
 main
 main
+ main
     public function getWaliMurid()
     {
         $sql = "SELECT * FROM wali_murid ORDER BY nama_wali ASC";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
+ fitur_admin
+ HEAD
+
+
+ fitur_admin_mata_pelajaran
+
 backend
 
 
@@ -189,6 +231,7 @@ auth
 
 main
 main
+ main
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

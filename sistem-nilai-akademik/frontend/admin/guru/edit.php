@@ -1,6 +1,10 @@
 <?php
 session_start();
+ fitur_admin
+ HEAD
+
 fitur_admin_guru
+ main
 
 require_once __DIR__ . '/../../../backend/config/Database.php';
 require_once __DIR__ . '/../../../backend/classes/Guru.php';
@@ -14,7 +18,11 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+ fitur_admin
 
+
+
+ main
 require_once '../../config/Database.php';
 require_once '../../classes/Guru.php';
 
@@ -23,7 +31,11 @@ if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin'
     exit;
 }
 
+ fitur_admin
+ fitur_admin_mata_pelajaran
+
 main
+ main
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id) {
     header("Location: index.php");
