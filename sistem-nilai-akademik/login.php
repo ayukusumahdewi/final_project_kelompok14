@@ -628,7 +628,7 @@ unset($_SESSION['pesan_error']);
                     Login Admin & Guru
                 </div>
 
-                <form action="auth/proses_login.php" method="POST">
+                <form action="../auth/proses_login.php" method="POST">
 
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="jenis_login" id="jenis_login" value="admin">
@@ -682,7 +682,7 @@ unset($_SESSION['pesan_error']);
                     Silakan masuk menggunakan akun Wali Murid yang telah dibuat oleh Admin.
                 </p>
 
-                <form action="auth/proses_login.php" method="POST">
+                <form action="../auth/proses_login.php" method="POST">
 
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="jenis_login" value="wali_murid">
