@@ -1,17 +1,25 @@
 <?php
 session_start();
+<<<<<<< HEAD
 require_once __DIR__ . '/../../../backend/config/Database.php';
 require_once __DIR__ . '/../../../backend/classes/User.php';
+=======
+require_once '../../config/Database.php';
+require_once '../../classes/User.php';
+>>>>>>> fitur_admin_mata_pelajaran
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
     header("Location: ../../login.php");
     exit;
 }
 
+<<<<<<< HEAD
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+=======
+>>>>>>> fitur_admin_mata_pelajaran
 $userObj = new User();
 $dataUsers = $userObj->getAll();
 
@@ -35,15 +43,25 @@ function e($value)
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 ?>
+<<<<<<< HEAD
+=======
+
+>>>>>>> fitur_admin_mata_pelajaran
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akun Pengguna - SchoolCare</title>
+<<<<<<< HEAD
     <link href="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css](https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css)" rel="stylesheet">
     <link href="[https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css](https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css)" rel="stylesheet">
     <link href="[https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap)" rel="stylesheet">
+=======
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+>>>>>>> fitur_admin_mata_pelajaran
     <style>
         * { font-family: 'Poppins', sans-serif; }
         body { background-color: #EBF4F1; color: #1F3832; }
@@ -68,10 +86,17 @@ function e($value)
         <div class="ms-auto dropdown">
             <button class="btn btn-light rounded-pill px-3 py-1.5 border d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
                 <i class="bi bi-person-circle fs-5" style="color: #0F766E;"></i>
+<<<<<<< HEAD
                 <span class="d-none d-sm-inline fw-semibold text-secondary"><?= e($nama) ?></span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 p-2">
                 <li><span class="dropdown-item-text small text-muted">Peran: <strong><?= e($namaPeran) ?></strong></span></li>
+=======
+                <span class="d-none d-sm-inline fw-semibold text-secondary"><?= htmlspecialchars($nama) ?></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 p-2">
+                <li><span class="dropdown-item-text small text-muted">Peran: <strong><?= $namaPeran ?></strong></span></li>
+>>>>>>> fitur_admin_mata_pelajaran
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger rounded-3 py-2" href="../../logout.php"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
             </ul>
@@ -92,11 +117,22 @@ function e($value)
                 <small class="text-white-50 fw-semibold px-2" style="font-size: 11px; letter-spacing: 1px;">MENU UTAMA</small>
                 <ul class="nav nav-pills flex-column gap-1 mt-2">
                     <?php foreach ($menuAktif as $item): ?>
+<<<<<<< HEAD
                         <?php $aktif = ($item[0] === 'Akun Pengguna'); ?>
                         <li class="nav-item">
                             <a href="<?= e($item[2]) ?>" class="nav-link rounded-3 py-2.5 px-3 d-flex align-items-center <?= $aktif ? 'active-menu text-white' : 'text-white-50' ?>">
                                 <i class="bi <?= e($item[1]) ?> me-3 fs-5"></i>
                                 <span class="fw-medium"><?= e($item[0]) ?></span>
+=======
+                        <?php 
+                        // Menyesuaikan penanda aktif berdasarkan teks menu
+                        $aktif = ($item[0] === 'Akun Pengguna'); 
+                        ?>
+                        <li class="nav-item">
+                            <a href="<?= $item[2] ?>" class="nav-link rounded-3 py-2.5 px-3 d-flex align-items-center <?= $aktif ? 'active-menu text-white' : 'text-white-50' ?>">
+                                <i class="bi <?= $item[1] ?> me-3 fs-5"></i>
+                                <span class="fw-medium"><?= $item[0] ?></span>
+>>>>>>> fitur_admin_mata_pelajaran
                             </a>
                         </li>
                     <?php endforeach; ?>
@@ -150,7 +186,11 @@ function e($value)
                                             <td class="fw-semibold"><?= e($row['nama']) ?></td>
                                             <td><?= e($row['username']) ?></td>
                                             <td>
+<<<<<<< HEAD
                                                 <?php
+=======
+                                                <?php 
+>>>>>>> fitur_admin_mata_pelajaran
                                                 $peranVal = $row['status'] ?? 'admin';
                                                 $badgeColor = 'bg-secondary';
                                                 if ($peranVal === 'admin') $badgeColor = 'bg-danger';
@@ -191,6 +231,10 @@ function e($value)
     </div>
 </div>
 
+<<<<<<< HEAD
 <script src="[https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js](https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js)"></script>
+=======
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+>>>>>>> fitur_admin_mata_pelajaran
 </body>
 </html>

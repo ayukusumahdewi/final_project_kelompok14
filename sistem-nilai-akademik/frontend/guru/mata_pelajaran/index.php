@@ -1,45 +1,38 @@
 <?php
 session_start();
 require_once '../../config/Database.php';
+require_once '../../classes/MataPelajaran.php';
 
-// Pastikan yang login adalah guru mapel
-if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'guru_mapel') {
+if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
     header("Location: ../../login.php");
     exit;
 }
 
-$database = new Database();
-$db = $database->getConnection();
+$tingkat = filter_input(INPUT_GET, 'tingkat', FILTER_VALIDATE_INT);
+if (!$tingkat || $tingkat < 1 || $tingkat > 6) {
+    header("Location: index.php");
+    exit;
+}
 
-$idGuruLogin = $_SESSION['id_user'];
-$nama = $_SESSION['nama'] ?? 'Guru';
-$namaPeran = 'Guru Mata Pelajaran';
+$mapelObj = new MataPelajaran();
+$dataMapel = $mapelObj->getByTingkat($tingkat);
 
-// Contoh array menu sidebar untuk guru mapel
+$nama = $_SESSION['nama'] ?? 'Admin';
+$namaPeran = 'Administrator';
+
 $menuAktif = [
     ['Dashboard', 'bi-speedometer2', '../../dashboard.php'],
-    ['Mata Pelajaran Saya', 'bi-book', 'index.php'],
-    ['Kelas yang Diajar', 'bi-building', '../kelas_ajar/index.php'],
     ['Data Siswa', 'bi-people', '../siswa/index.php'],
-    ['Input Nilai', 'bi-pencil-square', '../input_nilai/index.php'],
-    ['Rekap Nilai', 'bi-file-earmark-bar-graph', '../rekap_nilai/index.php']
+    ['Data Guru', 'bi-person-workspace', '../guru/index.php'],
+    ['Data Wali Murid', 'bi-person-hearts', '../wali_murid/index.php'],
+    ['Data Kelas', 'bi-building', '../kelas/index.php'],
+    ['Mata Pelajaran', 'bi-book', 'index.php'],
+    ['Akun Pengguna', 'bi-person-lock', '#'],
+    ['Tahun Ajaran', 'bi-calendar', '#'],
+    ['Semester', 'bi-calendar3', '#'],
+    ['Pengaturan Nilai', 'bi-gear', '#'],
+    ['Laporan', 'bi-file-earmark-text', '#']
 ];
-
-// Ambil data mata pelajaran yang diampu oleh guru yang sedang login dari database
-// (Sesuaikan nama tabel dan kolom relasi jika struktur database Anda berbeda)
-$daftarMapel = [];
-try {
-    // Contoh query mengambil mapel berdasarkan guru yang mengajar
-    $sql = "SELECT m.*, k.nama_kelas FROM mata_pelajaran m 
-            LEFT JOIN kelas k ON m.id_kelas = k.id_kelas 
-            WHERE m.id_guru = :id_guru";
-    $stmt = $db->prepare($sql);
-    $stmt->execute([':id_guru' => $idGuruLogin]);
-    $daftarMapel = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    // Jika tabel belum memiliki relasi id_guru, kita siapkan data kosong atau fallback
-    $daftarMapel = [];
-}
 
 function e($value)
 {
@@ -52,7 +45,7 @@ function e($value)
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mata Pelajaran Saya - SchoolCare</title>
+    <title>Mata Pelajaran Kelas <?= $tingkat ?> - SchoolCare</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -71,13 +64,12 @@ function e($value)
 </head>
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar navbar-expand navbar-custom sticky-top px-3 py-2">
     <div class="container-fluid">
         <button class="btn btn-outline-teal d-lg-none me-2 border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
             <i class="bi bi-list fs-4" style="color: #0F766E;"></i>
         </button>
-        <span class="navbar-brand fw-bold" style="color: #0F766E;">Mata Pelajaran Saya</span>
+        <span class="navbar-brand fw-bold" style="color: #0F766E;">Manajemen Mata Pelajaran</span>
         <div class="ms-auto dropdown">
             <button class="btn btn-light rounded-pill px-3 py-1.5 border d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
                 <i class="bi bi-person-circle fs-5" style="color: #0F766E;"></i>
@@ -92,10 +84,8 @@ function e($value)
     </div>
 </nav>
 
-<!-- LAYOUT UTAMA -->
 <div class="container-fluid">
     <div class="row">
-        <!-- SIDEBAR -->
         <aside class="col-lg-2 sidebar-container p-0 d-none d-lg-block sticky-top" style="height: 100vh; overflow-y: auto;">
             <div class="p-3 text-white">
                 <div class="text-center mb-4 pt-3">
@@ -107,7 +97,7 @@ function e($value)
                 <small class="text-white-50 fw-semibold px-2" style="font-size: 11px; letter-spacing: 1px;">MENU UTAMA</small>
                 <ul class="nav nav-pills flex-column gap-1 mt-2">
                     <?php foreach ($menuAktif as $item): ?>
-                        <?php $aktif = ($item[0] === 'Mata Pelajaran Saya'); ?>
+                        <?php $aktif = ($item[0] === 'Mata Pelajaran'); ?>
                         <li class="nav-item">
                             <a href="<?= $item[2] ?>" class="nav-link rounded-3 py-2.5 px-3 d-flex align-items-center <?= $aktif ? 'active-menu text-white' : 'text-white-50' ?>">
                                 <i class="bi <?= $item[1] ?> me-3 fs-5"></i>
@@ -116,50 +106,69 @@ function e($value)
                         </li>
                     <?php endforeach; ?>
                 </ul>
-                <div class="mt-5 pt-4">
-                    <a href="../../logout.php" class="btn btn-outline-light w-100 rounded-3 py-2 d-flex align-items-center justify-content-center border-opacity-50">
-                        <i class="bi bi-box-arrow-right me-2"></i> Logout
-                    </a>
-                </div>
             </div>
         </aside>
 
-        <!-- KONTEN UTAMA -->
         <main class="col-12 col-lg-10 p-4 p-md-5">
-            <div class="mb-4">
-                <h3 class="fw-bold mb-1 text-dark">Daftar Mata Pelajaran yang Diampu</h3>
-                <p class="text-muted mb-0">Berikut adalah daftar mata pelajaran dan kelas yang menjadi tanggung jawab mengajar Anda.</p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <a href="index.php" class="btn btn-sm btn-outline-secondary rounded-pill px-3 mb-2">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Pilih Tingkat
+                    </a>
+                    <h3 class="fw-bold mb-1 text-dark">Mata Pelajaran - Kelas <?= $tingkat ?></h3>
+                    <p class="text-muted mb-0">Kelola daftar mata pelajaran untuk tingkat kelas <?= $tingkat ?>.</p>
+                </div>
+                <div>
+                    <a href="tambah.php?tingkat=<?= $tingkat ?>" class="btn btn-teal rounded-3 px-3">
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Mapel Kelas <?= $tingkat ?>
+                    </a>
+                </div>
             </div>
+
+            <?php if (isset($_GET['pesan'])): ?>
+                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                    <i class="bi bi-check-circle me-2"></i> <?= e($_GET['pesan']) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <?php endif; ?>
 
             <div class="card p-3">
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
-                            <thead class="title-light text-uppercase fs-7 text-secondary">
+                            <thead class="table-light text-uppercase fs-7 text-secondary">
                                 <tr>
                                     <th>No</th>
+                                    <th>Kode Mapel</th>
                                     <th>Nama Mata Pelajaran</th>
-                                    <th>Kelas</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if (!empty($daftarMapel)): ?>
-                                    <?php foreach ($daftarMapel as $no => $row): ?>
+                                <?php if (count($dataMapel) > 0): ?>
+                                    <?php foreach ($dataMapel as $no => $row): ?>
                                         <tr>
                                             <td><?= $no + 1 ?></td>
-                                            <td class="fw-semibold"><?= e($row['nama_mapel'] ?? 'Pelajaran Umum') ?></td>
-                                            <td><span class="badge bg-teal bg-opacity-15 text-dark fw-bold px-3 py-2"><?= e($row['nama_kelas'] ?? 'Semua Kelas') ?></span></td>
+                                            <td><span class="badge bg-secondary bg-opacity-15 text-dark fw-semibold"><?= e($row['kode_mapel']) ?></span></td>
+                                            <td class="fw-semibold"><?= e($row['nama_mapel']) ?></td>
                                             <td>
-                                                <a href="../input_nilai/index.php?mapel=<?= (int) ($row['id_mapel'] ?? 1) ?>" class="btn btn-teal btn-sm rounded-2 px-3">
-                                                    <i class="bi bi-pencil-square me-1"></i> Input Nilai
+                                                <a href="edit.php?id=<?= (int) $row['id_mapel'] ?>" class="btn btn-warning btn-sm rounded-2 text-white px-2">
+                                                    <i class="bi bi-pencil"></i>
                                                 </a>
+                                                <form action="hapus.php" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus mata pelajaran ini?')">
+                                                    <input type="hidden" name="id" value="<?= (int) $row['id_mapel'] ?>">
+                                                    <input type="hidden" name="tingkat_asal" value="<?= $tingkat ?>">
+                                                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
+                                                    <button type="submit" class="btn btn-danger btn-sm rounded-2 px-2">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php else: ?>
                                     <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">Belum ada mata pelajaran yang ditugaskan kepada Anda.</td>
+                                        <td colspan="4" class="text-center text-muted py-4">Belum ada data mata pelajaran untuk Kelas <?= $tingkat ?>.</td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
