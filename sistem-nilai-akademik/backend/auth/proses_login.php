@@ -1,14 +1,12 @@
 <?php
+
 session_start();
 
-require_once __DIR__ . "/../config/Database.php";
-require_once __DIR__ . "/../classes/Auth.php";
-
-$loginUrl = "../../frontend/login.php";
-$dashboardUrl = "../../frontend/dashboard.php";
+require_once "../config/Database.php";
+require_once "../classes/Auth.php";
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: " . $loginUrl);
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -17,7 +15,7 @@ if (
     !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
 ) {
     $_SESSION['pesan_error'] = "Permintaan tidak valid. Silakan coba lagi.";
-    header("Location: " . $loginUrl);
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -27,7 +25,7 @@ $jenisLogin = $_POST['jenis_login'] ?? '';
 
 if ($username === '' || $password === '') {
     $_SESSION['pesan_error'] = "Username dan password wajib diisi.";
-    header("Location: " . $loginUrl);
+    header("Location: ../../login.php");
     exit;
 }
 
@@ -39,15 +37,16 @@ try {
 
     if ($auth->login($username, $password, $jenisLogin)) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        header("Location: " . $dashboardUrl);
+        header("Location: ../../dashboard.php");
         exit;
     } else {
-        $_SESSION['pesan_error'] = "Login gagal! Periksa username, password, dan peran anda.";
-        header("Location: " . $loginUrl);
+        $_SESSION['pesan_error'] = "Login gagal! Periksa username dan password anda.";
+        header("Location: ../../login.php");
         exit;
     }
+
 } catch (PDOException $e) {
-    $_SESSION['pesan_error'] = "Terjadi kesalahan sistem: " . $e->getMessage();
-    header("Location: " . $loginUrl);
+    $_SESSION['pesan_error'] = "DEBUG ERROR: " . $e->getMessage();
+    header("Location: ../../login.php");
     exit;
 }

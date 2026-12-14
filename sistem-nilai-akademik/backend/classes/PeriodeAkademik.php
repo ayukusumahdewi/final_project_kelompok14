@@ -14,15 +14,19 @@ class PeriodeAkademik
 
     public function getAll()
     {
-        $stmt = $this->conn->prepare("SELECT * FROM periode_akademik ORDER BY tahun_ajaran DESC, semester ASC");
+        $sql = "SELECT * FROM periode_akademik ORDER BY tahun_ajaran DESC, semester ASC";
+        $stmt = $this->conn->prepare($sql);
         $stmt->execute();
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getById($id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM periode_akademik WHERE id_periode = :id");
+        $sql = "SELECT * FROM periode_akademik WHERE id_periode = :id";
+        $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $id]);
+
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -30,6 +34,7 @@ class PeriodeAkademik
     {
         $sql = "INSERT INTO periode_akademik (tahun_ajaran, semester, status) VALUES (:tahun, :semester, 'Tidak Aktif')";
         $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([
             ':tahun'    => $data['tahun_ajaran'],
             ':semester' => $data['semester']
@@ -38,14 +43,22 @@ class PeriodeAkademik
 
     public function setAktif($id)
     {
-        $this->conn->prepare("UPDATE periode_akademik SET status = 'Tidak Aktif'")->execute();
-        $stmt = $this->conn->prepare("UPDATE periode_akademik SET status = 'Aktif' WHERE id_periode = :id");
+        // 1. Nonaktifkan semua periode
+        $sqlReset = "UPDATE periode_akademik SET status = 'Tidak Aktif'";
+        $this->conn->prepare($sqlReset)->execute();
+
+        // 2. Aktifkan periode pilihan
+        $sqlAktif = "UPDATE periode_akademik SET status = 'Aktif' WHERE id_periode = :id";
+        $stmt = $this->conn->prepare($sqlAktif);
+
         return $stmt->execute([':id' => $id]);
     }
 
     public function hapus($id)
     {
-        $stmt = $this->conn->prepare("DELETE FROM periode_akademik WHERE id_periode = :id");
+        $sql = "DELETE FROM periode_akademik WHERE id_periode = :id";
+        $stmt = $this->conn->prepare($sql);
+
         return $stmt->execute([':id' => $id]);
     }
 }
