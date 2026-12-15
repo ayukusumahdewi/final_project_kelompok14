@@ -1,19 +1,14 @@
 <?php
 session_start();
-require_once __DIR__ . '/../../../backend/config/Database.php';
-require_once __DIR__ . '/../../../backend/classes/Siswa.php';
-
-if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
-    header("Location: ../../login.php");
-    exit;
-}
+require_once '../../config/Database.php';
+require_once '../../classes/Siswa.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php");
     exit;
 }
 
-if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
     die("Permintaan tidak valid (CSRF token mismatch).");
 }
 
@@ -21,6 +16,7 @@ $nis = trim($_POST['nis'] ?? '');
 $nama = trim($_POST['nama_siswa'] ?? '');
 $jk = $_POST['jenis_kelamin'] ?? '';
 $idKelas = filter_var($_POST['id_kelas'] ?? '', FILTER_VALIDATE_INT);
+// Tangkap id_wali (bisa kosong/null jika tidak dipilih)
 $idWali = !empty($_POST['id_wali']) ? filter_var($_POST['id_wali'], FILTER_VALIDATE_INT) : null;
 
 if ($nis === '' || $nama === '' || !in_array($jk, ['L', 'P'], true) || !$idKelas) {
@@ -36,14 +32,16 @@ $data = [
     'tanggal_lahir' => $_POST['tanggal_lahir'] ?? '',
     'alamat' => trim($_POST['alamat'] ?? ''),
     'id_kelas' => $idKelas,
-    'id_wali' => $idWali
+    'id_wali' => $idWali // Masukkan ke array data
 ];
 
 try {
     $siswa = new Siswa();
     $siswa->tambah($data);
+
     header("Location: index.php?pesan=" . urlencode("Data siswa berhasil ditambahkan."));
     exit;
+
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {
         die("NIS atau NISN sudah terdaftar di sistem.");
