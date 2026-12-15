@@ -1,44 +1,36 @@
 <?php
 session_start();
 
-// 1. CEK LOGIN
 if (!isset($_SESSION['id_user'])) {
     header("Location: login.php");
     exit;
 }
 
-// 2. KONEKSI DATABASE & HITUNG STATISTIK REAL-TIME
-require_once '../config/Database.php';
+require_once __DIR__ . '/../backend/config/Database.php';
+
+$totalSiswa = 0;
+$totalKelas = 0;
+$totalGuru = 0;
+$totalMapel = 0;
+
 try {
     $database = new Database();
     $db = $database->getConnection();
 
-    // Hitung Total Siswa
-    $stmtSiswa = $db->query("SELECT COUNT(*) FROM siswa");
-    $totalSiswa = $stmtSiswa->fetchColumn();
+    $totalSiswa = (int) $db->query("SELECT COUNT(*) FROM siswa")->fetchColumn();
+    $totalKelas = (int) $db->query("SELECT COUNT(*) FROM kelas")->fetchColumn();
 
-    // Hitung Total Kelas
-    $stmtKelas = $db->query("SELECT COUNT(*) FROM kelas");
-    $totalKelas = $stmtKelas->fetchColumn();
-
-    // Hitung Total Guru (jika tabel ada)
-    $totalGuru = 0;
     try {
-        $stmtGuru = $db->query("SELECT COUNT(*) FROM guru");
-        $totalGuru = $stmtGuru->fetchColumn();
+        $totalGuru = (int) $db->query("SELECT COUNT(*) FROM guru")->fetchColumn();
     } catch (PDOException $e) {
         $totalGuru = 0;
     }
 
-    // Hitung Total Mata Pelajaran (jika tabel ada)
-    $totalMapel = 0;
     try {
-        $stmtMapel = $db->query("SELECT COUNT(*) FROM mata_pelajaran");
-        $totalMapel = $stmtMapel->fetchColumn();
+        $totalMapel = (int) $db->query("SELECT COUNT(*) FROM mata_pelajaran")->fetchColumn();
     } catch (PDOException $e) {
         $totalMapel = 0;
     }
-
 } catch (Exception $e) {
     $totalSiswa = 0;
     $totalKelas = 0;
@@ -46,7 +38,6 @@ try {
     $totalMapel = 0;
 }
 
-// 3. DAFTAR PERAN
 $daftarPeran = [
     'admin' => 'Administrator',
     'guru_mapel' => 'Guru Mata Pelajaran',
@@ -67,9 +58,7 @@ $nama = $_SESSION['nama'] ?? 'Pengguna';
 $username = $_SESSION['username'] ?? '-';
 $namaPeran = $daftarPeran[$peranAktif];
 
-// 4. MENU BERDASARKAN PERAN (Path menu admin diperbaiki)
 $daftarMenu = [
-
     'admin' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
         ['Data Siswa', 'bi-people', 'admin/siswa/index.php'],
@@ -81,7 +70,6 @@ $daftarMenu = [
         ['Pengaturan Nilai', 'bi-gear', 'admin/pengaturan_nilai/index.php'],
         ['Laporan', 'bi-file-earmark-text', 'admin/laporan/index.php']
     ],
-
     'guru_mapel' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
         ['Mata Pelajaran Saya', 'bi-book', 'guru/mata_pelajaran/index.php'],
@@ -90,7 +78,6 @@ $daftarMenu = [
         ['Input Nilai', 'bi-pencil-square', 'guru/input_nilai/index.php'],
         ['Rekap Nilai', 'bi-file-earmark-bar-graph', 'guru/rekap_nilai/index.php']
     ],
-
     'wali_kelas' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
         ['Data Siswa Kelas', 'bi-people', '#'],
@@ -98,7 +85,6 @@ $daftarMenu = [
         ['Pemantauan Akademik', 'bi-graph-up', '#'],
         ['Laporan Kelas', 'bi-file-earmark-text', '#']
     ],
-
     'kepala_sekolah' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
         ['Ringkasan Akademik', 'bi-bar-chart', '#'],
@@ -106,23 +92,20 @@ $daftarMenu = [
         ['Rekap Nilai Kelas', 'bi-building', '#'],
         ['Laporan Akademik', 'bi-file-earmark-text', '#']
     ],
-
     'wali_murid' => [
         ['Dashboard', 'bi-speedometer2', 'dashboard.php'],
         ['Profil Anak', 'bi-person', 'wali_murid/profil_anak/index.php'],
         ['Nilai Akademik', 'bi-journal-check', 'wali_murid/nilai_akademik/index.php'],
         ['Hasil Belajar', 'bi-graph-up', 'wali_murid/hasil_belajar/index.php'],
-        ['Cetak Laporan', 'bi-printer', 'wali_murid/cetak_laporan/index.php']
+        ['Cetak Laporan', 'bi-printer', '#']
     ]
-
 ];
 
 $menuAktif = $daftarMenu[$peranAktif];
 
-
-// 5. FUNGSI SIDEBAR
 function tampilSidebar($menu, $peranAktif)
 {
+    $currentFile = basename($_SERVER['PHP_SELF']);
     ?>
     <div class="p-3 text-white">
         <div class="text-center mb-4 pt-3">
@@ -145,31 +128,12 @@ function tampilSidebar($menu, $peranAktif)
                 $namaMenu = $item[0];
                 $ikonMenu = $item[1];
                 $linkMenu = $item[2] ?? '#';
-
-                // Cek apakah halaman yang sedang dibuka sesuai dengan menu
-                $currentFile = basename($_SERVER['PHP_SELF']);
-                $aktif = false;
-                
-                if ($namaMenu === 'Dashboard' && $currentFile === 'dashboard.php') {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Data Siswa' && strpos($_SERVER['REQUEST_URI'], 'siswa') !== false) {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Data Guru' && strpos($_SERVER['REQUEST_URI'], 'guru') !== false) {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Data Wali Murid' && strpos($_SERVER['REQUEST_URI'], 'wali_murid') !== false) {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Data Kelas' && strpos($_SERVER['REQUEST_URI'], 'kelas') !== false) {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Mata Pelajaran' && strpos($_SERVER['REQUEST_URI'], 'mata_pelajaran') !== false) {
-                    $aktif = true;
-                } elseif ($namaMenu === 'Akun Pengguna' && strpos($_SERVER['REQUEST_URI'], 'user') !== false) {
-                    $aktif = true;
-                }
+                $aktif = ($namaMenu === 'Dashboard' && $currentFile === 'dashboard.php');
                 ?>
                 <li class="nav-item">
-                    <a href="<?= $linkMenu ?>"
+                    <a href="<?= htmlspecialchars($linkMenu) ?>"
                        class="nav-link rounded-3 py-2.5 px-3 d-flex align-items-center <?= $aktif ? 'active-menu text-white' : 'text-white-50' ?>">
-                        <i class="bi <?= $ikonMenu ?> me-3 fs-5"></i>
+                        <i class="bi <?= htmlspecialchars($ikonMenu) ?> me-3 fs-5"></i>
                         <span class="fw-medium"><?= htmlspecialchars($namaMenu) ?></span>
                     </a>
                 </li>
@@ -185,9 +149,7 @@ function tampilSidebar($menu, $peranAktif)
     </div>
     <?php
 }
-
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -195,11 +157,8 @@ function tampilSidebar($menu, $peranAktif)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - SchoolCare</title>
 
-    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Google Font (Poppins) -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -265,11 +224,10 @@ function tampilSidebar($menu, $peranAktif)
 </head>
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar navbar-expand navbar-custom sticky-top px-3 py-2">
     <div class="container-fluid">
         <button class="btn btn-outline-teal d-lg-none me-2 border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMobile">
-            <i class="bi bi-list fs-4 text-teal"></i>
+            <i class="bi bi-list fs-4" style="color: #0F766E;"></i>
         </button>
 
         <span class="navbar-brand fw-bold" style="color: #0F766E;">Dashboard Utama</span>
@@ -288,7 +246,6 @@ function tampilSidebar($menu, $peranAktif)
     </div>
 </nav>
 
-<!-- SIDEBAR MOBILE -->
 <div class="offcanvas offcanvas-start sidebar-container d-lg-none border-0" tabindex="-1" id="sidebarMobile">
     <div class="offcanvas-header border-bottom border-secondary opacity-50">
         <h5 class="offcanvas-title fw-bold text-white">Navigasi Menu</h5>
@@ -299,16 +256,13 @@ function tampilSidebar($menu, $peranAktif)
     </div>
 </div>
 
-<!-- LAYOUT UTAMA -->
 <div class="container-fluid">
     <div class="row">
 
-        <!-- SIDEBAR DESKTOP -->
         <aside class="col-lg-2 sidebar-container p-0 d-none d-lg-block sticky-top" style="height: 100vh; overflow-y: auto;">
             <?php tampilSidebar($menuAktif, $peranAktif); ?>
         </aside>
 
-        <!-- KONTEN UTAMA -->
         <main class="col-12 col-lg-10 p-4 p-md-5">
 
             <div class="mb-4">
@@ -321,7 +275,6 @@ function tampilSidebar($menu, $peranAktif)
                 <div>Kamu sedang aktif masuk sebagai: <strong><?= htmlspecialchars($namaPeran) ?></strong>. Menu pada sidebar telah disesuaikan secara otomatis.</div>
             </div>
 
-            <!-- KARTU RINGKASAN STATISTIK -->
             <div class="row g-3 mb-4">
                 <?php
                 $kartu = [
@@ -337,11 +290,11 @@ function tampilSidebar($menu, $peranAktif)
                     <div class="card h-100 p-3">
                         <div class="card-body p-2 d-flex justify-content-between align-items-center">
                             <div>
-                                <p class="text-muted small fw-medium mb-1"><?= $item['judul'] ?></p>
-                                <h3 class="fw-bold mb-0 text-dark"><?= $item['jumlah'] ?></h3>
+                                <p class="text-muted small fw-medium mb-1"><?= htmlspecialchars($item['judul']) ?></p>
+                                <h3 class="fw-bold mb-0 text-dark"><?= (int) $item['jumlah'] ?></h3>
                             </div>
                             <div class="icon-card-box">
-                                <i class="bi <?= $item['icon'] ?> fs-4"></i>
+                                <i class="bi <?= htmlspecialchars($item['icon']) ?> fs-4"></i>
                             </div>
                         </div>
                     </div>
@@ -354,7 +307,7 @@ function tampilSidebar($menu, $peranAktif)
                     <div class="card h-100 p-3">
                         <div class="card-body p-3">
                             <h5 class="fw-bold mb-3 text-dark">
-                                <i class="bi bi-info-circle text-teal me-2" style="color: #0F766E;"></i> Informasi Akademik
+                                <i class="bi bi-info-circle me-2" style="color: #0F766E;"></i> Informasi Akademik
                             </h5>
                             <p class="text-muted">Panel informasi akademik ini menampilkan rekapitulasi data siswa dan kelas secara langsung dari database.</p>
                         </div>
@@ -364,7 +317,7 @@ function tampilSidebar($menu, $peranAktif)
                 <div class="col-12 col-xl-4">
                     <div class="card h-100 p-3 text-center">
                         <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center">
-                            <div class="mb-3 text-teal" style="color: #0F766E;">
+                            <div class="mb-3" style="color: #0F766E;">
                                 <i class="bi bi-person-circle" style="font-size: 60px;"></i>
                             </div>
                             <h6 class="fw-bold mb-1 text-dark"><?= htmlspecialchars($nama) ?></h6>
