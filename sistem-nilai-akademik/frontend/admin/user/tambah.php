@@ -1,50 +1,58 @@
 <?php
 session_start();
+require_once '../../../backend/config/Database.php';
+require_once '../../../backend/classes/User.php';
+require_once '../../../backend/classes/Guru.php';
+require_once '../../../backend/classes/WaliMurid.php';
+
 if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
     header("Location: ../../login.php");
     exit;
 }
 
-function e($value) {
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$userObj = new User();
+$daftarRoles = $userObj->getRoles();
+
+$guruObj = new Guru();
+$daftarGuru = $guruObj->getAll();
+
+$waliObj = new WaliMurid();
+$daftarWali = $waliObj->getAll();
+
+$roleDefault = $_GET['role'] ?? '';
+
+function e($value)
+{
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Akun - SchoolCare</title>
+    <title>Tambah Akun Pengguna - Akademika</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background-color: #EBF4F1; color: #1F3832; }
-        .card { border: none; border-radius: 20px; background: #FFFFFF; box-shadow: 0 15px 35px rgba(15, 118, 110, 0.08); }
-        .form-label { font-weight: 600; color: #0F766E; font-size: 14px; margin-bottom: 8px; }
-        .form-control, .form-select { background-color: #F4FBF9; border: 2px solid #D1EBE5; border-radius: 12px; padding: 12px 16px; font-size: 15px; color: #145D55; }
-        .form-control:focus, .form-select:focus { background-color: #FFFFFF; border-color: #0F766E; box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.15); color: #0F766E; }
-        .btn-teal { background-color: #0F766E; color: #FFFFFF; border-radius: 12px; padding: 12px 24px; font-weight: 600; }
-        .btn-teal:hover { background-color: #115E59; color: #FFFFFF; }
-        .btn-outline-secondary { border-radius: 12px; padding: 12px 24px; font-weight: 600; border: 2px solid #CBD5E1; }
-    </style>
+    <link href="../../assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-8 animate-fade-up">
             <div class="card p-4 p-md-5">
                 <div class="card-body p-0">
                     <div class="d-flex align-items-center mb-4">
-                        <div class="p-3 rounded-4 me-3" style="background: #E6F4F1; color: #0F766E;">
-                            <i class="bi bi-person-plus fs-3"></i>
+                        <div class="icon-card-box me-3">
+                            <i class="bi bi-person-plus-fill fs-3"></i>
                         </div>
                         <div>
-                            <h3 class="fw-bold mb-1 text-dark">Tambah Akun Pengguna</h3>
-                            <p class="text-muted mb-0 small">Buat akun baru untuk akses sistem.</p>
+                            <h3 class="fw-bold mb-1 text-dark">Buat Akun Pengguna Baru</h3>
+                            <p class="text-muted mb-0 small">Tambahkan akun login untuk Guru, Orang Tua (Wali Murid), atau Admin.</p>
                         </div>
                     </div>
 
@@ -52,33 +60,60 @@ function e($value) {
                         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
 
                         <div class="mb-3">
-                            <label class="form-label">Nama Lengkap</label>
-                            <input type="text" name="nama" class="form-control" placeholder="Contoh: Budi Santoso" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Username</label>
-                            <input type="text" name="username" class="form-control" placeholder="Contoh: budi_admin" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" minlength="6" placeholder="Minimal 6 karakter" required>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label">Peran (Role)</label>
-                            <select name="peran_aktif" class="form-select" required>
-                                <option value="">-- Pilih Peran --</option>
-                                <option value="admin">Administrator</option>
-                                <option value="guru">Guru</option>
-                                <option value="wali">Wali Murid</option>
+                            <label class="form-label">Peran Akun (Role)</label>
+                            <select name="kode_role" id="kode_role" class="form-select" onchange="aturPilihanReferensi()" required>
+                                <option value="">-- Pilih Peran Pengguna --</option>
+                                <?php foreach ($daftarRoles as $role): ?>
+                                    <option value="<?= e($role['kode_role']) ?>" <?= $roleDefault === $role['kode_role'] ? 'selected' : '' ?>>
+                                        <?= e($role['nama_role']) ?> (<?= e($role['kode_role']) ?>)
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
 
-                        <div class="d-flex justify-content-end gap-2 pt-2">
-                            <a href="index.php" class="btn btn-outline-secondary">Batal</a>
-                            <button type="submit" class="btn btn-teal">Simpan Akun</button>
+                        <div class="mb-3 d-none" id="box_ref_guru">
+                            <label class="form-label text-success">Pilih dari Data Guru (Opsional)</label>
+                            <select class="form-select" onchange="isiNamaOtomatis(this.value)">
+                                <option value="">-- Pilih Guru --</option>
+                                <?php foreach ($daftarGuru as $g): ?>
+                                    <option value="<?= e($g['nama_guru']) ?>"><?= e($g['nama_guru']) ?> (NIP: <?= e($g['nip']) ?>)</option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 d-none" id="box_ref_wali">
+                            <label class="form-label text-primary">Pilih dari Data Wali Murid / Orang Tua (Opsional)</label>
+                            <select class="form-select" onchange="isiNamaOtomatis(this.value)">
+                                <option value="">-- Pilih Orang Tua / Wali --</option>
+                                <?php foreach ($daftarWali as $w): ?>
+                                    <option value="<?= e($w['nama_wali']) ?>">
+                                        <?= e($w['nama_wali']) ?> <?= !empty($w['daftar_anak']) ? '(Wali dari: ' . e($w['daftar_anak']) . ')' : '' ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" name="nama" id="input_nama" class="form-control" placeholder="Nama lengkap pengguna" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" name="username" class="form-control" placeholder="Username untuk login" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label">Password</label>
+                                <input type="password" name="password" class="form-control" minlength="6" placeholder="Minimal 6 karakter" required>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="index.php" class="btn btn-outline-secondary rounded-4 px-4 py-2 fw-semibold">Batal</a>
+                            <button type="submit" class="btn btn-teal">
+                                <i class="bi bi-check-lg me-1"></i> Simpan Akun
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -86,7 +121,27 @@ function e($value) {
         </div>
     </div>
 </div>
+<script>
+function aturPilihanReferensi() {
+    const role = document.getElementById('kode_role').value;
+    document.getElementById('box_ref_guru').classList.add('d-none');
+    document.getElementById('box_ref_wali').classList.add('d-none');
 
+    if (role === 'guru_mapel' || role === 'wali_kelas' || role === 'kepala_sekolah') {
+        document.getElementById('box_ref_guru').classList.remove('d-none');
+    } else if (role === 'wali_murid') {
+        document.getElementById('box_ref_wali').classList.remove('d-none');
+    }
+}
+
+function isiNamaOtomatis(nama) {
+    if (nama) {
+        document.getElementById('input_nama').value = nama;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', aturPilihanReferensi);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
