@@ -2,31 +2,44 @@
 
 session_start();
 
+// Jika sudah login, langsung ke dashboard
 if (isset($_SESSION['id_user'])) {
     header("Location: dashboard.php");
     exit;
 }
 
+// Membuat CSRF token
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+// Mengambil pesan error
 $pesanError = $_SESSION['pesan_error'] ?? '';
 unset($_SESSION['pesan_error']);
+
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login - SchoolCare</title>
 
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+
     <style>
+
         * {
             font-family: 'Poppins', sans-serif;
             box-sizing: border-box;
@@ -45,6 +58,11 @@ unset($_SESSION['pesan_error']);
             overflow-x: hidden;
         }
 
+
+        /* =====================================
+           LAYOUT UTAMA
+        ===================================== */
+
         .login-wrapper {
             width: 100%;
             min-height: 100vh;
@@ -52,6 +70,11 @@ unset($_SESSION['pesan_error']);
             grid-template-columns: 58% 42%;
             overflow: hidden;
         }
+
+
+        /* =====================================
+           BAGIAN KIRI
+        ===================================== */
 
         .login-left {
             background: #FFFFFF;
@@ -64,6 +87,9 @@ unset($_SESSION['pesan_error']);
             overflow: hidden;
             border-radius: 0 0 100px 0;
         }
+
+
+        /* BRAND */
 
         .brand {
             position: absolute;
@@ -99,6 +125,9 @@ unset($_SESSION['pesan_error']);
             font-size: 13px;
         }
 
+
+        /* ORNAMEN BAGIAN KIRI */
+
         .circle {
             position: absolute;
             border-radius: 50%;
@@ -106,10 +135,36 @@ unset($_SESSION['pesan_error']);
             opacity: .8;
         }
 
-        .circle-one { width: 100px; height: 100px; top: 15%; left: 10%; }
-        .circle-two { width: 55px; height: 55px; top: 20%; right: 10%; }
-        .circle-three { width: 90px; height: 90px; bottom: 10%; right: 12%; }
-        .circle-four { width: 45px; height: 45px; bottom: 12%; left: 8%; }
+        .circle-one {
+            width: 100px;
+            height: 100px;
+            top: 15%;
+            left: 10%;
+        }
+
+        .circle-two {
+            width: 55px;
+            height: 55px;
+            top: 20%;
+            right: 10%;
+        }
+
+        .circle-three {
+            width: 90px;
+            height: 90px;
+            bottom: 10%;
+            right: 12%;
+        }
+
+        .circle-four {
+            width: 45px;
+            height: 45px;
+            bottom: 12%;
+            left: 8%;
+        }
+
+
+        /* ILUSTRASI SEKOLAH */
 
         .illustration-content {
             position: relative;
@@ -148,6 +203,11 @@ unset($_SESSION['pesan_error']);
             margin: 10px auto;
         }
 
+
+        /* =====================================
+           BAGIAN KANAN
+        ===================================== */
+
         .login-right {
             background: #0F766E;
             display: flex;
@@ -165,6 +225,9 @@ unset($_SESSION['pesan_error']);
             z-index: 2;
         }
 
+
+        /* JUDUL LOGIN */
+
         .login-title {
             text-align: center;
             color: #FFFFFF;
@@ -181,6 +244,9 @@ unset($_SESSION['pesan_error']);
             margin-bottom: 30px;
         }
 
+
+        /* CARD LOGIN */
+
         .login-card {
             background: rgba(255,255,255,.09);
             border: 1px solid rgba(255,255,255,.2);
@@ -195,6 +261,9 @@ unset($_SESSION['pesan_error']);
             font-weight: 700;
             margin-bottom: 22px;
         }
+
+
+        /* FORM */
 
         .form-label {
             color: #E4F7F1;
@@ -214,7 +283,9 @@ unset($_SESSION['pesan_error']);
             min-height: 50px;
         }
 
-        .form-control::placeholder { color: #7B9D94; }
+        .form-control::placeholder {
+            color: #7B9D94;
+        }
 
         .form-control:focus,
         .form-select:focus {
@@ -228,6 +299,9 @@ unset($_SESSION['pesan_error']);
             background: #FFFFFF;
             color: #174B43;
         }
+
+
+        /* TOMBOL LOGIN */
 
         .btn-login {
             width: 100%;
@@ -263,6 +337,9 @@ unset($_SESSION['pesan_error']);
             color: #FFFFFF;
         }
 
+
+        /* LOGIN WALI MURID */
+
         .wali-title {
             color: #FFFFFF;
             font-size: 17px;
@@ -276,6 +353,9 @@ unset($_SESSION['pesan_error']);
             line-height: 1.8;
         }
 
+
+        /* FOOTER */
+
         .footer {
             color: #D4F0E9;
             font-size: 12px;
@@ -283,31 +363,91 @@ unset($_SESSION['pesan_error']);
             margin-top: 20px;
         }
 
+
+        /* ORNAMEN BAGIAN KANAN */
+
         .right-circle {
             position: absolute;
             border-radius: 50%;
             background: rgba(255,255,255,.07);
         }
 
-        .right-circle-one { width: 230px; height: 230px; top: -90px; right: -90px; }
-        .right-circle-two { width: 160px; height: 160px; bottom: -60px; left: -70px; }
+        .right-circle-one {
+            width: 230px;
+            height: 230px;
+            top: -90px;
+            right: -90px;
+        }
+
+        .right-circle-two {
+            width: 160px;
+            height: 160px;
+            bottom: -60px;
+            left: -70px;
+        }
+
+
+        /* =====================================
+           RESPONSIVE TABLET DAN LAPTOP KECIL
+        ===================================== */
 
         @media (max-width: 1000px) {
-            .login-wrapper { grid-template-columns: 1fr; }
-            .login-left { display: none; }
-            .login-right { min-height: 100vh; padding: 30px 20px; }
-            .login-content { max-width: 500px; }
+
+            .login-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .login-left {
+                display: none;
+            }
+
+            .login-right {
+                min-height: 100vh;
+                padding: 30px 20px;
+            }
+
+            .login-content {
+                max-width: 500px;
+            }
+
         }
+
+
+        /* =====================================
+           RESPONSIVE HP
+        ===================================== */
 
         @media (max-width: 480px) {
-            .login-card { padding: 18px; }
-            .login-title { font-size: 36px; }
-            .login-subtitle { font-size: 13px; }
-            .login-card-header { font-size: 16px; }
-            .form-label { font-size: 14px; }
-            .form-control, .form-select { font-size: 14px; }
-        }
 
+            .login-card {
+                padding: 18px;
+            }
+
+            .login-title {
+                font-size: 36px;
+            }
+
+            .login-subtitle {
+                font-size: 13px;
+            }
+
+            .login-card-header {
+                font-size: 16px;
+            }
+
+            .form-label {
+                font-size: 14px;
+            }
+
+            .form-control,
+            .form-select {
+                font-size: 14px;
+            }
+
+        }
+        
+        /* ===================================== DROPDOWN PILIHAN LOGIN ===================================== */
+        
         .select-wrapper {
             position: relative;
             width: 100%;
@@ -328,7 +468,7 @@ unset($_SESSION['pesan_error']);
             cursor: pointer;
             transition: all .3s ease;
         }
-
+        
         .select-icon {
             position: absolute;
             right: 18px;
@@ -371,14 +511,24 @@ unset($_SESSION['pesan_error']);
             font-size: 12px;
             margin-top: 8px;
         }
+
     </style>
+
 </head>
+
 
 <body>
 
+
 <div class="login-wrapper">
 
+
+    <!-- =====================================
+         BAGIAN KIRI: ILUSTRASI SEKOLAH
+    ====================================== -->
+
     <div class="login-left">
+
         <div class="brand">
             <div class="brand-icon">
                 <i class="bi bi-mortarboard-fill"></i>
@@ -439,16 +589,26 @@ unset($_SESSION['pesan_error']);
             <h3>Belajar Jadi Lebih Menyenangkan!</h3>
             <p>Kelola nilai akademik, pantau perkembangan siswa, dan dukung perjalanan belajar mereka bersama SchoolCare.</p>
         </div>
+
     </div>
 
+
+
+    <!-- =====================================
+         BAGIAN KANAN: FORM LOGIN
+    ====================================== -->
+
     <div class="login-right">
+
         <div class="right-circle right-circle-one"></div>
         <div class="right-circle right-circle-two"></div>
 
         <div class="login-content">
+
             <h1 class="login-title">LOGIN</h1>
             <p class="login-subtitle">Selamat datang di Sistem Informasi SchoolCare</p>
 
+            <!-- PESAN ERROR -->
             <?php if ($pesanError): ?>
                 <div class="alert alert-danger alert-dismissible fade show">
                     <i class="bi bi-exclamation-circle me-2"></i>
@@ -457,16 +617,23 @@ unset($_SESSION['pesan_error']);
                 </div>
             <?php endif; ?>
 
+
+            <!-- =================================
+                 LOGIN ADMIN DAN GURU
+            ================================== -->
             <div class="login-card">
+
                 <div class="login-card-header">
                     <i class="bi bi-person-lock me-2"></i>
                     Login Admin & Guru
                 </div>
 
-                <form action="../backend/auth/proses_login.php" method="POST">
+                <form action="backend/auth/proses_login.php" method="POST">
+
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="jenis_login" id="jenis_login" value="admin">
-
+                           
+                    <!-- PILIHAN LOGIN -->
                     <div class="mb-4">
                         <label class="form-label">Login Sebagai</label>
                         <div class="select-wrapper">
@@ -479,23 +646,33 @@ unset($_SESSION['pesan_error']);
                         <small class="select-info">Pilih jenis akun untuk melanjutkan login.</small>
                     </div>
 
+                    <!-- USERNAME -->
                     <div class="mb-3">
                         <label class="form-label">Username</label>
                         <input type="text" name="username" class="form-control" placeholder="Masukkan username" required>
                     </div>
 
+                    <!-- PASSWORD -->
                     <div class="mb-4">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-control" placeholder="Masukkan password" required>
                     </div>
 
+                    <!-- TOMBOL LOGIN -->
                     <button type="submit" class="btn-login">
                         <i class="bi bi-box-arrow-in-right me-2"></i> Login
                     </button>
+
                 </form>
+
             </div>
 
+
+            <!-- =================================
+                 LOGIN WALI MURID
+            ================================== -->
             <div class="login-card">
+
                 <h6 class="wali-title">
                     <i class="bi bi-people-fill me-2"></i>
                     Login Khusus Wali Murid
@@ -505,34 +682,44 @@ unset($_SESSION['pesan_error']);
                     Silakan masuk menggunakan akun Wali Murid yang telah dibuat oleh Admin.
                 </p>
 
-                <form action="../backend/auth/proses_login.php" method="POST">
+                <form action="backend/auth/proses_login.php" method="POST">
+
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
                     <input type="hidden" name="jenis_login" value="wali_murid">
 
+                    <!-- USERNAME WALI MURID -->
                     <div class="mb-3">
                         <label class="form-label">Username</label>
                         <input type="text" name="username" class="form-control" placeholder="Masukkan username wali murid" required>
                     </div>
 
+                    <!-- PASSWORD WALI MURID -->
                     <div class="mb-3">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-control" placeholder="Masukkan password" required>
                     </div>
 
+                    <!-- TOMBOL LOGIN WALI -->
                     <button type="submit" class="btn-wali">
                         <i class="bi bi-box-arrow-in-right me-2"></i> Login Wali Murid
                     </button>
+
                 </form>
+
             </div>
 
+            <!-- FOOTER -->
             <div class="footer">
                 © 2026 SchoolCare - Sistem Informasi Nilai Akademik
             </div>
+
         </div>
+
     </div>
 
 </div>
 
+<!-- JAVASCRIPT -->
 <script>
 function ubahLogin() {
     const pilihan = document.getElementById("pilihan_login").value;
@@ -540,6 +727,8 @@ function ubahLogin() {
 }
 </script>
 
+<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
