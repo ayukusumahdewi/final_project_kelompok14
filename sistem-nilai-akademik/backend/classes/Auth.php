@@ -22,7 +22,7 @@ class Auth
             ':username' => $username
         ]);
 
-        $user = $stmt->fetch();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         // Memeriksa akun dan password
         if (!$user || !password_verify($password, $user['password'])) {
@@ -40,7 +40,7 @@ class Auth
             ':id_user' => $user['id_user']
         ]);
 
-        $roles = $stmtRole->fetchAll();
+        $roles = $stmtRole->fetchAll(PDO::FETCH_ASSOC);
         $kodeRoles = array_column($roles, 'kode_role');
 
         // Memeriksa jenis login
@@ -49,7 +49,6 @@ class Auth
                 return false;
             }
             $peranAktif = 'admin';
-
         } elseif ($jenisLogin === 'guru') {
             $peranGuru = [
                 'guru_mapel',
@@ -65,13 +64,11 @@ class Auth
                 return false;
             }
             $peranAktif = $peranTersedia[0];
-
         } elseif ($jenisLogin === 'wali_murid') {
             if (!in_array('wali_murid', $kodeRoles)) {
                 return false;
             }
             $peranAktif = 'wali_murid';
-
         } else {
             return false;
         }

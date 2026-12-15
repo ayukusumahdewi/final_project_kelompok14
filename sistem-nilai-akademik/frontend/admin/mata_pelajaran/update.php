@@ -1,19 +1,14 @@
 <?php
 session_start();
-require_once __DIR__ . '/../../../backend/config/Database.php';
-require_once __DIR__ . '/../../../backend/classes/MataPelajaran.php';
-
-if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
-    header("Location: ../../login.php");
-    exit;
-}
+require_once '../../config/Database.php';
+require_once '../../classes/MataPelajaran.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: index.php");
     exit;
 }
 
-if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+if (!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'] ?? '')) {
     die("Permintaan tidak valid.");
 }
 
@@ -35,7 +30,8 @@ $data = [
 try {
     $mapelObj = new MataPelajaran();
     $mapelObj->update($id, $data);
-    header("Location: detail.php?tingkat=" . $tingkat . "&pesan=" . urlencode("Mata pelajaran berhasil diperbarui."));
+
+    header("Location: index.php?pesan=" . urlencode("Mata pelajaran berhasil diperbarui."));
     exit;
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {

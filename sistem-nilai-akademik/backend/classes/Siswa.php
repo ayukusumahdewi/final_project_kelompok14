@@ -30,7 +30,6 @@ class Siswa
     public function getKelas()
     {
         $sql = "SELECT * FROM kelas ORDER BY nama_kelas ASC";
-
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
 
@@ -41,7 +40,6 @@ class Siswa
     public function getById($id)
     {
         $sql = "SELECT * FROM siswa WHERE id_siswa = :id";
-
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $id]);
 
@@ -100,23 +98,22 @@ class Siswa
         ]);
     }
 
-
     // Menghapus data siswa
     public function hapus($id)
     {
         $sql = "DELETE FROM siswa WHERE id_siswa = :id";
-
         $stmt = $this->conn->prepare($sql);
 
         return $stmt->execute([':id' => $id]);
     }
 
-    // Menambahkan method untuk mengambil daftar wali murid untuk pilihan di form
+    // Mengambil daftar wali murid untuk pilihan di form
     public function getWaliMurid()
     {
         $sql = "SELECT * FROM wali_murid ORDER BY nama_wali ASC";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
+
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

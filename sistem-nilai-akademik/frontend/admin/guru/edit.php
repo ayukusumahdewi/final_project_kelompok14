@@ -1,11 +1,16 @@
 <?php
 session_start();
-require_once '../../config/Database.php';
-require_once '../../classes/Guru.php';
+
+require_once __DIR__ . '/../../../backend/config/Database.php';
+require_once __DIR__ . '/../../../backend/classes/Guru.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
-    header("Location: ../../login.php");
+    header("Location: ../../../login.php");
     exit;
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
