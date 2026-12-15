@@ -1,16 +1,11 @@
 <?php
 session_start();
-
-require_once __DIR__ . '/../../../backend/config/Database.php';
-require_once __DIR__ . '/../../../backend/classes/Siswa.php';
+require_once '../../config/Database.php';
+require_once '../../classes/Siswa.php';
 
 if (!isset($_SESSION['id_user']) || ($_SESSION['peran_aktif'] ?? '') !== 'admin') {
     header("Location: ../../login.php");
     exit;
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -22,7 +17,6 @@ if (!$id) {
 $siswa = new Siswa();
 $data = $siswa->getById($id);
 $dataKelas = $siswa->getKelas();
-$dataWali = $siswa->getWaliMurid();
 
 if (!$data) {
     header("Location: index.php");
@@ -33,6 +27,7 @@ function e($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -43,7 +38,7 @@ function e($value) {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-- { font-family: 'Poppins', sans-serif; }
+        * { font-family: 'Poppins', sans-serif; }
         body { background-color: #EBF4F1; color: #1F3832; }
         .card { border: none; border-radius: 20px; background: #FFFFFF; box-shadow: 0 15px 35px rgba(15, 118, 110, 0.08); }
         .form-label { font-weight: 600; color: #0F766E; font-size: 14px; margin-bottom: 8px; }
@@ -56,15 +51,18 @@ function e($value) {
     </style>
 </head>
 <body>
+
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="card p-4 p-md-5">
                 <div class="card-body p-0">
                     <h3 class="fw-bold mb-4 text-dark">Edit Data Siswa SD</h3>
+
                     <form action="update.php" method="POST">
                         <input type="hidden" name="id" value="<?= (int) $data['id_siswa'] ?>">
                         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">NIS</label>
@@ -75,10 +73,12 @@ function e($value) {
                                 <input type="text" name="nisn" class="form-control" value="<?= e($data['nisn']) ?>">
                             </div>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Nama Siswa</label>
                             <input type="text" name="nama_siswa" class="form-control" value="<?= e($data['nama_siswa']) ?>" required>
                         </div>
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Jenis Kelamin</label>
@@ -98,6 +98,7 @@ function e($value) {
                                 </select>
                             </div>
                         </div>
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Tempat Lahir</label>
@@ -108,22 +109,29 @@ function e($value) {
                                 <input type="date" name="tanggal_lahir" class="form-control" value="<?= e($data['tanggal_lahir']) ?>">
                             </div>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label">Orang Tua / Wali Murid</label>
                             <select name="id_wali" class="form-select">
                                 <option value="">-- Pilih Wali Murid (Opsional) --</option>
-                                <?php foreach ($dataWali as $wali): ?>
-                                    <?php $selected = ($data['id_wali'] == $wali['id_wali']) ? 'selected' : ''; ?>
+                                <?php 
+                                $dataWali = $siswa->getWaliMurid();
+                                foreach ($dataWali as $wali): 
+                                    // Cek apakah wali ini adalah wali si siswa yang sedang diedit
+                                    $selected = ($data['id_wali'] == $wali['id_wali']) ? 'selected' : '';
+                                ?>
                                     <option value="<?= (int) $wali['id_wali'] ?>" <?= $selected ?>>
-                                        <?= e($wali['nama_wali']) ?>
+                                        <?= htmlspecialchars($wali['nama_wali']) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
+
                         <div class="mb-4">
                             <label class="form-label">Alamat</label>
                             <textarea name="alamat" class="form-control" rows="3"><?= e($data['alamat']) ?></textarea>
                         </div>
+
                         <div class="d-flex justify-content-end gap-2">
                             <a href="index.php" class="btn btn-outline-secondary">Batal</a>
                             <button type="submit" class="btn btn-teal">Simpan Perubahan</button>
@@ -134,6 +142,7 @@ function e($value) {
         </div>
     </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
